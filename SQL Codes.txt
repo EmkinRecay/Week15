@@ -1,0 +1,63 @@
+// We use this to find the maximum sut_lt
+
+SELECT        musteri_kodu, MAX(sut_lt) AS Expr1
+FROM            alinan_sut
+GROUP BY musteri_kodu
+ORDER BY Expr1 DESC
+
+// We need to find the avg of the new customers maximum sut_lt he/she can give
+
+SELECT        AVG(sut_lt) AS OrtalamaSut
+FROM     alinan_sut
+
+//We need to calculate the sut_tutar by month and pay the customer accordingly
+
+SELECT  SUM(sut_tutar) AS ToplamSut
+FROM   alinan_sut
+WHERE   (tarih BETWEEN '2014 - 04 - 01' AND '2014 - 04 - 30') 
+AND (musteri_kodu = 203)
+
+// A company has a strategy when a customer sells more you give priority to them 
+// find the max sut_lt
+
+SELECT        musteri_kodu, SUM(sut_lt) AS Maks_Sut_LT
+FROM            alinan_sut
+GROUP BY musteri_kodu
+ORDER BY Maks_Sut_LT DESC
+
+
+// Farklı Data Baseleri Bağlama
+
+SELECT musteri.musteri_adi, alinan_sut.musteri_kodu, alinan_sut.sut_lt
+FROM   alinan_sut INNER JOIN
+                  musteri ON musteri.musteri_kodu = alinan_sut.musteri_kodu
+
+// Farklı Data Baseleri Bağlama group by + sum ile
+SELECT        alinan_sut.musteri_kodu, SUM(alinan_sut.sut_lt) AS Expr1
+FROM            alinan_sut INNER JOIN
+                         musteri ON musteri.musteri_kodu = alinan_sut.musteri_kodu
+GROUP BY alinan_sut.musteri_kodu
+ORDER BY Expr1 DESC
+
+// Procedure 1 (I Wrote this)
+
+CREATE PROCEDURE GetBetweenTwoDates @Date1 datetime, @Date2 datetime, @Id varchar
+AS
+begin
+SELECT  SUM(sut_tutar) AS ToplamSut
+FROM   alinan_sut
+WHERE   (tarih BETWEEN @Date1 AND @Date2) 
+AND (musteri_kodu = @Id)
+GO;
+end
+
+// Procedure 2 (Hoca wrote this)
+CREATE PROCEDURE bring_annually 
+@Date1 date, 
+@Date2 date
+as
+begin
+	SELECT  SUM(sut_tutar)
+	FROM   alinan_sut
+	WHERE   (tarih BETWEEN @Date1 AND @Date2) 
+end
